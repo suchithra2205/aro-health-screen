@@ -1,0 +1,1 @@
+- [OpenAPI naming](openapi-naming-collisions.md) — use entity-shaped schema names to avoid Orval barrel export collisions.

@@ -1,6 +1,6 @@
-# [Project name]
+# Aro Health Screen
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A browser-based voice-first health screening call that turns a short English or Hindi conversation into a structured clinician handoff.
 
 ## Run & Operate
 
@@ -9,7 +9,7 @@ _Replace the heading above with the project's name, and this line with one sente
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env: none for the core browser speech experience. `DATABASE_URL` remains available for future persistence.
 
 ## Stack
 
@@ -22,23 +22,29 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/health-screening-call/src/App.tsx` — call state, browser speech controls, transcript, and report UI
+- `artifacts/health-screening-call/src/index.css` — product theme and motion
+- `artifacts/api-server/src/routes/screening.ts` — adaptive screening turn and report endpoints
+- `lib/api-spec/openapi.yaml` — source of truth for screening API contracts
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- The call is intentionally turn-based: the browser captures one spoken turn, sends it to the Node API, then speaks the response.
+- Browser Web Speech APIs provide the zero-key path; the visible text composer is the fallback for unsupported browsers or unclear audio.
+- The API keeps the conversation contract stateless per request, with the client sending the transcript so a session can be resumed or replaced later.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Users can choose English or Hindi, start and end a private screening call, speak or type answers, hear Aro read replies aloud, and review a structured summary of the name, concern, symptoms, duration, severity, and suggested follow-up.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+The user requested a complete working application based on the attached take-home brief, using TypeScript/JavaScript, React, and Node.js.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Browser speech recognition support varies by browser; typing remains available in every environment.
+- The screening summary is an intake aid, not a medical diagnosis; emergency guidance is shown in the report.
 
 ## Pointers
 

@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: screening
+    description: Voice screening conversation operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,42 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /screening/turn:
+    post:
+      operationId: screeningTurn
+      tags: [screening]
+      summary: Process one screening conversation turn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScreeningTurnInput"
+      responses:
+        "200":
+          description: Next response from the screening agent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScreeningTurnResult"
+  /screening/report:
+    post:
+      operationId: screeningReport
+      tags: [screening]
+      summary: Create a structured report from a conversation transcript
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScreeningReportInput"
+      responses:
+        "200":
+          description: Structured health screening report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthReport"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +71,66 @@ components:
           type: string
       required:
         - status
+    ScreeningMessage:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+      required: [role, content]
+    ScreeningTurnInput:
+      type: object
+      properties:
+        language:
+          type: string
+          enum: [en-IN, hi-IN]
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScreeningMessage"
+        userMessage:
+          type: string
+      required: [language, messages, userMessage]
+    ScreeningTurnResult:
+      type: object
+      properties:
+        reply:
+          type: string
+        phase:
+          type: string
+        complete:
+          type: boolean
+      required: [reply, phase, complete]
+    ScreeningReportInput:
+      type: object
+      properties:
+        language:
+          type: string
+          enum: [en-IN, hi-IN]
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScreeningMessage"
+      required: [language, messages]
+    HealthReport:
+      type: object
+      properties:
+        patientName:
+          type: string
+        mainConcern:
+          type: string
+        symptoms:
+          type: array
+          items: { type: string }
+        duration:
+          type: string
+        severity:
+          type: string
+        followUp:
+          type: string
+        disclaimer:
+          type: string
+      required: [patientName, mainConcern, symptoms, duration, severity, followUp, disclaimer]
 

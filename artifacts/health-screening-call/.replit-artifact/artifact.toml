@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Aro Health Screen"
+description = "A guided voice-first health screening experience that listens to a user's answers, keeps conversation state, and produces a structured clinician-friendly summary."
+version = "1.0.0"
+id = "artifacts/health-screening-call"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24561
+
+[services.development]
+run = "pnpm --filter @workspace/health-screening-call run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/health-screening-call", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/health-screening-call/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24561"
+BASE_PATH = "/"
